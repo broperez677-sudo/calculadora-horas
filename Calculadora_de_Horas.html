@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Horas</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(180deg, #e9f3ff, #ffffff);
+    text-align: center;
+    margin-top: 40px;
+  }
+  .contenedor {
+    background: white;
+    width: 340px;
+    margin: auto;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 0 12px rgba(0,0,0,0.2);
+  }
+  h1 {
+    color: #007bff;
+    margin-bottom: 10px;
+  }
+  label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+  input, select, button {
+    margin: 8px;
+    padding: 8px;
+    font-size: 16px;
+    width: 90%;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+  }
+  button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  button:hover {
+    background-color: #0056b3;
+  }
+  h2 {
+    margin-top: 20px;
+    color: #28a745;
+  }
+</style>
+</head>
+<body>
+
+<div class="contenedor">
+  <h1>🕒 Calculadora de Horas</h1>
+  <p style="color:#666; font-size:14px;">Tarifa: S/.3 por hora o fracción mayor a 5 min</p>
+
+  <label>Hora de entrada:</label>
+  <input type="number" id="horaEntrada" min="1" max="12" placeholder="Hora">
+  <input type="number" id="minEntrada" min="0" max="59" placeholder="Minutos">
+  <select id="ampmEntrada">
+    <option>AM</option>
+    <option>PM</option>
+  </select>
+
+  <label>Hora de salida:</label>
+  <input type="number" id="horaSalida" min="1" max="12" placeholder="Hora">
+  <input type="number" id="minSalida" min="0" max="59" placeholder="Minutos">
+  <select id="ampmSalida">
+    <option>AM</option>
+    <option>PM</option>
+  </select>
+
+  <button onclick="calcular()">Calcular</button>
+
+  <h2 id="resultado"></h2>
+</div>
+
+<script>
+function convertirAMPMaMinutos(hora, min, ampm) {
+  hora = parseInt(hora);
+  min = parseInt(min);
+  if (ampm === "PM" && hora !== 12) hora += 12;
+  if (ampm === "AM" && hora === 12) hora = 0;
+  return hora * 60 + min;
+}
+
+function calcular() {
+  const hEnt = document.getElementById("horaEntrada").value;
+  const mEnt = document.getElementById("minEntrada").value;
+  const amEnt = document.getElementById("ampmEntrada").value;
+
+  const hSal = document.getElementById("horaSalida").value;
+  const mSal = document.getElementById("minSalida").value;
+  const amSal = document.getElementById("ampmSalida").value;
+
+  if (!hEnt || !mEnt || !hSal || !mSal) {
+    alert("Por favor ingresa todas las horas y minutos.");
+    return;
+  }
+
+  let minEntrada = convertirAMPMaMinutos(hEnt, mEnt, amEnt);
+  let minSalida = convertirAMPMaMinutos(hSal, mSal, amSal);
+
+  if (minSalida < minEntrada) {
+    minSalida += 24 * 60; // cruza medianoche
+  }
+
+  let totalMin = minSalida - minEntrada;
+  let horas = Math.floor(totalMin / 60);
+  let minutos = totalMin % 60;
+
+  if (minutos > 5) horas += 1; // se cobra hora completa
+
+  let total = horas * 3;
+
+  document.getElementById("resultado").innerHTML =
+    `Tiempo total: ${Math.floor(totalMin / 60)} h ${minutos} min<br>` +
+    `Cobro total: <b>S/. ${total.toFixed(2)}</b>`;
+}
+</script>
+
+</body>
+</html>
